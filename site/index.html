@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudMart AVD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f8fb; --surface:#ffffff; --surface-2:#eef2f7; --fg:#0f172a; --muted:#5b6b82; --line:#dde3ec;
+  --accent:#2563eb; --accent-2:#0ea5a4; --accent-soft:#e6efff; --ok:#16a34a; --ok-soft:#e8f7ee;
+  --warn:#c2410c; --warn-soft:#fff1e6; --bad:#dc2626; --bad-soft:#fdecec; --code:#0b1220; --code-fg:#dbe4f3;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1020; --surface:#121a2e; --surface-2:#18223a; --fg:#e6ecf7; --muted:#9aa8c0; --line:#26324d;
+    --accent:#6ea0ff; --accent-2:#2dd4bf; --accent-soft:#1a2747; --ok:#4ade80; --ok-soft:#12291d;
+    --warn:#fb923c; --warn-soft:#2b1b10; --bad:#f87171; --bad-soft:#2d1416; --code:#070b16; --code-fg:#dbe4f3;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1020; --surface:#121a2e; --surface-2:#18223a; --fg:#e6ecf7; --muted:#9aa8c0; --line:#26324d;
+  --accent:#6ea0ff; --accent-2:#2dd4bf; --accent-soft:#1a2747; --ok:#4ade80; --ok-soft:#12291d;
+  --warn:#fb923c; --warn-soft:#2b1b10; --bad:#f87171; --bad-soft:#2d1416; --code:#070b16; --code-fg:#dbe4f3;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,pre{font-family:"JetBrains Mono",Consolas,monospace}
+code{font-size:.88em;background:var(--surface-2);padding:.1em .35em;border-radius:5px}
+pre{background:var(--code);color:var(--code-fg);padding:16px 18px;border-radius:12px;overflow:auto;font-size:13px;line-height:1.55;margin:14px 0}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+
+/* progress + nav */
+#progress{position:fixed;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transform-origin:0 50%;transform:scaleX(0);z-index:60}
+header.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent)}
+.nav-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.hero-inner>*,.grid2>*,.grid3>*,.sim>*{min-width:0}
+body{overflow-x:clip}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:.2s}
+.nav-links a:hover{color:var(--fg);background:var(--surface-2)}
+.nav-links a.active{color:var(--accent);background:var(--accent-soft)}
+#theme{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:-40%;background:
+  radial-gradient(40% 40% at 20% 30%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 70%),
+  radial-gradient(35% 35% at 80% 20%,color-mix(in srgb,var(--accent-2) 26%,transparent),transparent 70%),
+  radial-gradient(30% 30% at 60% 80%,color-mix(in srgb,#a855f7 20%,transparent),transparent 70%);
+  animation:drift 18s ease-in-out infinite alternate;z-index:0}
+@keyframes drift{to{transform:translate(4%,-3%) rotate(8deg)}}
+.hero-inner{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:72px 16px 56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:5px 12px;border-radius:999px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.03em;margin:16px 0 14px;font-weight:800}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--muted);max-width:560px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:28px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* flow animation */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.flow svg{width:100%;height:auto;display:block}
+.flow .box{fill:var(--surface-2);stroke:var(--line)}
+.flow .t{fill:var(--fg);font:600 13px Inter,sans-serif}
+.flow .s{fill:var(--muted);font:11px Inter,sans-serif}
+.flow .wire{fill:none;stroke:var(--line);stroke-width:2}
+.flow .live{fill:none;stroke-width:2.5;stroke-dasharray:6 10;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.flow .blocked{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:4 6}
+.flow-cap{font-size:13px;color:var(--muted);margin:10px 4px 0}
+
+/* sections */
+main{max-width:1180px;margin:0 auto;padding:0 16px}
+section{padding:72px 0 8px;scroll-margin-top:60px}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+.num{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:var(--shadow)}
+h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.02em;margin:0;line-height:1.15}
+.sub{color:var(--muted);margin:6px 0 0}
+h3{font-size:20px;margin:34px 0 10px;letter-spacing:-.01em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.goal{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.goal li{display:flex;gap:10px;align-items:flex-start}
+.goal li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:13px;font-weight:800}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);font-weight:600;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0;font-size:15px}
+.note.warn{border-color:var(--warn);background:var(--warn-soft)}
+.note.bad{border-color:var(--bad);background:var(--bad-soft)}
+.note.ok{border-color:var(--ok);background:var(--ok-soft)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted);margin-right:4px}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* collapsible code */
+details.code{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:12px 0;overflow:hidden}
+details.code summary{cursor:pointer;padding:11px 16px;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.code summary::-webkit-details-marker{display:none}
+details.code summary::after{content:"Show";color:var(--accent);font-weight:600}
+details.code[open] summary::after{content:"Hide"}
+details.code pre{margin:0;border-radius:0}
+.kql-label{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 -6px}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:14px 0}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in;transition:transform .25s,box-shadow .25s}
+figure:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+figure img{display:block;width:100%;height:170px;object-fit:cover;object-position:top left;background:var(--surface-2)}
+figure.wide{grid-column:1/-1;cursor:zoom-in}
+figure.wide img{height:auto;object-fit:contain}
+figcaption{font-size:13px;color:var(--muted);padding:9px 12px;border-top:1px solid var(--line)}
+#lightbox{position:fixed;inset:0;background:rgba(5,8,16,.88);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;flex-direction:column;gap:12px}
+#lightbox.open{display:flex;animation:fade .2s}
+#lightbox img{max-width:min(1400px,96vw);max-height:82vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#lightbox p{color:#dbe4f3;margin:0;font-size:14px;text-align:center}
+#lightbox button{position:absolute;top:14px;right:18px;background:none;border:0;color:#fff;font-size:30px;cursor:pointer}
+@keyframes fade{from{opacity:0}}
+
+/* timeline */
+.timeline{position:relative;margin:16px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.step{position:relative;margin-bottom:16px}
+.step::before{content:"";position:absolute;left:-25px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.step.bad::before{border-color:var(--bad)}.step.ok::before{border-color:var(--ok)}
+.step b{display:block}
+.step span{color:var(--muted);font-size:14.5px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:7px 14px;border-radius:999px;font:500 14px Inter,sans-serif;cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{display:none}.panel.on{display:block;animation:fade .3s}
+
+/* scaling sim */
+.sim{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:center}
+.sim-ctl{display:grid;gap:10px}
+.sim-ctl input{width:100%;accent-color:var(--accent)}
+.hosts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.host{border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);transition:.4s}
+.host.on{border-color:var(--ok)}
+.host.off{opacity:.55;border-style:dashed}
+.host h5{margin:0 0 4px;font-size:15px}
+.host .st{font-size:12px;font-weight:700}
+.host.on .st{color:var(--ok)}.host.off .st{color:var(--muted)}
+.seats{display:flex;gap:8px;margin-top:10px}
+.seat{width:38px;height:38px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-size:18px;transition:.35s}
+.seat.u{background:var(--accent-soft);transform:scale(1.05)}
+.meter{height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s}
+.decision{margin-top:12px;font-size:14px}
+
+/* cost */
+.bars{display:grid;gap:14px;margin:14px 0}
+.bar-row{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;align-items:center;font-size:14px}
+.bar{height:30px;border-radius:9px;background:var(--surface-2);overflow:hidden;display:flex}
+.bar i{height:100%;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.c1{background:var(--accent)}.c2{background:var(--accent-2)}.c3{background:#a855f7}.c4{background:#f59e0b}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  *,*::before{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+footer{max-width:1180px;margin:60px auto 0;padding:24px 16px 40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:900px){
+  .hero-inner,.grid2,.grid3,.sim{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-inner{padding-top:40px}
+  h1{overflow-wrap:anywhere}
+  .bar-row{grid-template-columns:110px 1fr 56px}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">Cloud<span>Mart</span> AVD</div>
+    <nav class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#p1">1 · Host pool</a>
+      <a href="#p2">2 · Desktop & RemoteApp</a>
+      <a href="#p3">3 · FSLogix</a>
+      <a href="#p4">4 · Scaling</a>
+      <a href="#p5">5 · Security & monitoring</a>      <a href="#cost">Cost</a>
+    </nav>
+    <button id="theme" aria-label="Toggle theme">◐ Theme</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="reveal">
+      <span class="eyebrow"><i></i> All five parts done and tested</span>
+      <h1>CloudMart on <span class="grad">Azure Virtual Desktop</span></h1>
+      <p class="lead">Windows 11 desktops and published apps from Azure, with profiles that roam between hosts, VMs that start and stop on their own, and nothing open to the internet.</p>
+      <div class="stats">
+        <div class="stat"><b data-count="2">0</b><span>pooled hosts</span></div>
+        <div class="stat"><b data-count="2">0</b><span>app groups</span></div>
+        <div class="stat"><b data-count="4">0</b><span>published apps</span></div>
+        <div class="stat"><b data-count="59" data-suffix="%">0</b><span>lower monthly cost</span></div>
+      </div>
+    </div>
+    <div class="flow reveal">
+      <svg viewBox="0 0 460 300" role="img" aria-label="Reverse connect flow">
+        <rect class="box" x="10" y="115" width="110" height="70" rx="12"/>
+        <text class="t" x="65" y="146" text-anchor="middle">Users</text>
+        <text class="s" x="65" y="164" text-anchor="middle">Windows App</text>
+        <rect class="box" x="175" y="20" width="120" height="80" rx="12"/>
+        <text class="t" x="235" y="54" text-anchor="middle">AVD service</text>
+        <text class="s" x="235" y="72" text-anchor="middle">gateway · broker</text>
+        <rect class="box" x="335" y="115" width="115" height="70" rx="12"/>
+        <text class="t" x="392" y="146" text-anchor="middle">Session hosts</text>
+        <text class="s" x="392" y="164" text-anchor="middle">no public IP</text>
+        <rect class="box" x="175" y="205" width="120" height="75" rx="12"/>
+        <text class="t" x="235" y="238" text-anchor="middle">Azure Files</text>
+        <text class="s" x="235" y="256" text-anchor="middle">FSLogix VHDX</text>
+        <path class="wire" d="M120 140 C150 140,150 70,175 65"/>
+        <path class="live" stroke="var(--accent)" d="M120 140 C150 140,150 70,175 65"/>
+        <path class="wire" d="M335 140 C310 140,310 70,295 65"/>
+        <path class="live" stroke="var(--accent-2)" d="M335 140 C310 140,310 70,295 65"/>
+        <path class="wire" d="M392 185 C392 240,330 245,295 243"/>
+        <path class="live" stroke="#f59e0b" d="M392 185 C392 240,330 245,295 243"/>
+        <path class="blocked" fill="none" d="M120 165 L 330 165"/>
+        <text x="225" y="158" text-anchor="middle" style="fill:var(--bad);font:600 11px Inter">✕ no inbound RDP</text>
+        <text class="s" x="140" y="110">443</text>
+        <text class="s" x="310" y="110">443 out</text>
+        <text class="s" x="340" y="232">SMB · Kerberos</text>
+      </svg>
+      <p class="flow-cap">Reverse connect: the hosts call out to the AVD service on 443, so no inbound port is open.</p>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<section id="overview">
+  <div class="sec-head reveal"><div class="num">★</div><div><h2>Architecture</h2><p class="sub">Everything in one resource group in Central US. The control plane is run by Microsoft.</p></div></div>
+  <figure class="wide reveal" data-full="../docs/images/architecture.svg"><img src="../docs/images/architecture.svg" alt="Architecture diagram"><figcaption>Architecture diagram</figcaption></figure>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Resource</th><th>Name</th><th>Notes</th></tr>
+    <tr><td>Host pool</td><td><code>sallam-avd-hp</code></td><td>Pooled, Depth-first, max 2 sessions, Start VM on Connect</td></tr>
+    <tr><td>Session hosts</td><td><code>sallamavd-0</code>, <code>sallamavd-1</code></td><td>Standard_D2s_v6, Windows 11 Enterprise multi-session 25H2, Entra joined</td></tr>
+    <tr><td>Workspace / app groups</td><td><code>sallam-avd-ws</code></td><td><code>sallam-avd-hp-DAG</code> (Desktop), <code>sallam-avd-remoteapp</code></td></tr>
+    <tr><td>Profiles</td><td><code>sallamavdprofile/profiles</code></td><td>Azure Files Premium 100 GiB, Microsoft Entra Kerberos</td></tr>
+    <tr><td>Network</td><td><code>sallam-vnet-avd</code></td><td><code>snet-sessionhosts</code> 10.0.1.0/24, NSG <code>sallam-avd-nsg</code></td></tr>
+    <tr><td>Scaling / logs</td><td><code>sallam-avd-scaling</code></td><td>Log Analytics <code>sallam-avd-law</code></td></tr>
+  </table></div>
+</section>
+
+<!-- PART 1 -->
+<section id="p1">
+  <div class="sec-head reveal"><div class="num">1</div><div><h2>Host pool and user access</h2><p class="sub">Two Windows 11 multi-session hosts, joined to Microsoft Entra ID, reached through the AVD service.</p></div></div>
+  <div class="grid3 reveal">
+    <div class="card"><h4>Host pool</h4><p>A group of identical hosts. Pooled: users share hosts and get any free one.</p></div>
+    <div class="card"><h4>Application group</h4><p>What is published: a full Desktop or a set of RemoteApps. Users are assigned here.</p></div>
+    <div class="card"><h4>Workspace</h4><p>Collects app groups into the feed users see in Windows App.</p></div>
+  </div>
+  <h3 class="reveal">Resource group and network</h3>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Resource group</td><td><code>sallam-AVD-RG</code>, Central US</td></tr>
+    <tr><td>Virtual network</td><td><code>sallam-vnet-avd</code></td></tr>
+    <tr><td>Subnet</td><td><code>snet-sessionhosts</code> (10.0.1.0/24)</td></tr>
+    <tr><td>Workspace / Desktop app group</td><td><code>sallam-avd-ws</code> / <code>sallam-avd-hp-DAG</code>, created with the host pool</td></tr>
+  </table></div>
+  <h3 class="reveal">Host pool settings</h3>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Field</th><th>Value</th><th>Why</th></tr>
+    <tr><td>Host pool name / location</td><td><code>sallam-avd-hp</code> / Central US</td><td>Same region as the VMs</td></tr>
+    <tr><td>Preferred app group type</td><td>Desktop</td><td>See part 2</td></tr>
+    <tr><td>Name prefix</td><td><code>sallamavd</code></td><td>Hosts become sallamavd-0 and sallamavd-1</td></tr>
+    <tr><td>Security type / OS disk</td><td>Trusted launch / Standard SSD 128 GB</td><td>Secure boot and vTPM</td></tr>
+    <tr><td>Host pool type</td><td>Pooled</td><td>Users share hosts</td></tr>
+    <tr><td>Max session limit</td><td>2</td><td>Low on purpose so a few testers can fill a host</td></tr>
+    <tr><td>Image / size</td><td>Win 11 multi-session 25H2 / Standard_D2s_v6</td><td>See problems below</td></tr>
+    <tr><td>Public inbound ports</td><td>None</td><td>Reverse connect needs no inbound ports</td></tr>
+    <tr><td>Join type</td><td>Microsoft Entra ID</td><td>No domain controller</td></tr>
+    <tr><td>RDP properties</td><td><code>targetisaadjoined:i:1</code>, <code>enablerdsaadauth:i:1</code></td><td>Connect to Entra-joined hosts with Entra sign-in</td></tr>
+  </table></div>
+  <h3 class="reveal">Problems on the way</h3>
+  <div class="timeline reveal">
+    <div class="step bad"><b>SkuNotAvailable for D2as_v5</b><span>No capacity in Central US for this subscription. Picked another size.</span></div>
+    <div class="step bad"><b>D2ps_v6 deployment failed</b><span>Sizes with "p" are Arm64; the image is x64.</span></div>
+    <div class="step bad"><b>DSC extension: "Unable to connect to the remote server"</b><span>New VNets get private subnets with no outbound access, so the AVD agent could not download. Disabled private subnet and re-added the VM.</span></div>
+    <div class="step ok"><b>D2s_v6, both extensions succeeded, host Available</b><span>AADLoginForWindows and Microsoft.PowerShell.DSC.</span></div>
+  </div>
+  <h3 class="reveal">Access</h3>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Role</th><th>Scope</th><th>Allows</th></tr>
+    <tr><td>Desktop Virtualization User</td><td>App group</td><td>See the desktop or apps in the feed</td></tr>
+    <tr><td>Virtual Machine User Login</td><td>Resource group</td><td>Sign in to Entra-joined hosts, no admin rights</td></tr>
+  </table></div>
+  <div class="gallery reveal">
+    <figure><img loading="lazy" src="../docs/images/01-resource-group.png" alt=""><figcaption>Resource group</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-hostpool-review-basics.png" alt=""><figcaption>Host pool review</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-hostpool-review-network.png" alt=""><figcaption>No public inbound ports, Entra join</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-add-host-review-vms.png" alt=""><figcaption>Second host: D2s_v6</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-hostpool-deployment-failed.png" alt=""><figcaption>Failed deployment (size problems)</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-dsc-extension-failed.png" alt=""><figcaption>DSC failed (no outbound)</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-extensions-succeeded.png" alt=""><figcaption>Extensions succeeded after the fix</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-session-host-available.png" alt=""><figcaption>Session host Available</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-rdp-properties.png" alt=""><figcaption>RDP properties</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-windows-app-desktop.png" alt=""><figcaption>Desktop user's feed</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-desktop-session.webp" alt=""><figcaption>Desktop session</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-two-users-same-host.png" alt=""><figcaption>Two users on one host</figcaption></figure>
+  </div>
+</section>
+
+<!-- PART 2 -->
+<section id="p2">
+  <div class="sec-head reveal"><div class="num">2</div><div><h2>Desktop and RemoteApp</h2><p class="sub">Same hosts, two ways to deliver: a whole desktop, or single apps.</p></div></div>
+  <div class="grid2 reveal">
+    <div class="card"><h4>🖥️ Full Desktop</h4><p>A whole Windows desktop in one window. The user can open anything installed on the host. For knowledge workers.</p><p style="margin-top:8px"><span class="tag">Ahmed</span></p></div>
+    <div class="card"><h4>🪟 RemoteApp</h4><p>Only the published apps, each in its own window next to local apps. No Start menu, no File Explorer. For contractors or one-app teams.</p><p style="margin-top:8px"><span class="tag">user1</span></p></div>
+  </div>
+  <div class="note reveal"><b>Preferred app group type = Desktop.</b> A user assigned to both groups sees only the desktop, so users were split between the groups. App groups decide delivery, not security: blocking apps for desktop users needs AppLocker or Intune.</div>
+  <h3 class="reveal">Installed and published</h3>
+  <div class="table-wrap reveal"><table>
+    <tr><th>App</th><th>How</th><th>Path</th></tr>
+    <tr><td>Microsoft Edge, Task Manager</td><td>Built into Windows</td><td>Start menu</td></tr>
+    <tr><td>7-Zip</td><td>Latest MSI from 7-zip.org via Run command, both hosts</td><td><code>C:\Program Files\7-Zip\7zFM.exe</code></td></tr>
+    <tr><td>Notepad++</td><td>Latest signed installer from GitHub releases, both hosts</td><td><code>C:\Program Files\Notepad++\notepad++.exe</code></td></tr>
+  </table></div>
+  <details class="code reveal"><summary>Install script (Run command, run on both hosts)</summary>
+<pre><code>[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$ProgressPreference = 'SilentlyContinue'
+$dir = "C:\Temp\apps"; New-Item $dir -ItemType Directory -Force | Out-Null
+
+# 7-Zip: latest x64 MSI from the official site
+$page = Invoke-WebRequest "https://www.7-zip.org/download.html" -UseBasicParsing
+$msiName = ($page.Links.href | Where-Object { $_ -match '^a/7z\d+-x64\.msi$' } | Select-Object -First 1)
+$msi = Join-Path $dir "setup-7zip.msi"
+Invoke-WebRequest "https://www.7-zip.org/$msiName" -OutFile $msi -UseBasicParsing
+Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart" -Wait
+
+# Notepad++: latest x64 installer from the official GitHub releases
+$installer = Join-Path $dir "setup-npp.exe"
+$rel = Invoke-RestMethod "https://api.github.com/repos/notepad-plus-plus/notepad-plus-plus/releases/latest" -Headers @{ 'User-Agent' = 'avd-lab' }
+$asset = $rel.assets | Where-Object { $_.name -match 'Installer\.x64\.exe$' } | Select-Object -First 1
+Invoke-WebRequest $asset.browser_download_url -OutFile $installer -UseBasicParsing
+"Notepad++ signature: " + (Get-AuthenticodeSignature $installer).Status
+Start-Process $installer -ArgumentList "/S" -Wait
+
+# Verify both apps
+$npp = Join-Path (Join-Path $env:ProgramFiles "Notepad++") "notepad++.exe"
+$7z  = Join-Path (Join-Path $env:ProgramFiles "7-Zip") "7zFM.exe"
+"7-Zip installed:     " + (Test-Path $7z) + "  ($msiName)"
+"Notepad++ installed: " + (Test-Path $npp) + "  ($($rel.tag_name))"</code></pre>
+  </details>
+  <h3 class="reveal">Publishing</h3>
+  <div class="table-wrap reveal"><table>
+    <tr><th>App</th><th>Source</th><th>Identifier</th><th>Display name</th></tr>
+    <tr><td>Edge, Task Manager</td><td>Start menu</td><td>Microsoft Edge, Task Manager</td><td>Same</td></tr>
+    <tr><td>7-Zip</td><td>Start menu</td><td>7-Zip File Manager</td><td>Same</td></tr>
+    <tr><td>Notepad++</td><td>File path</td><td><code>NotepadPlusPlus</code></td><td>Notepad++</td></tr>
+  </table></div>
+  <div class="table-wrap reveal"><table>
+    <tr><th>App group</th><th>Type</th><th>Assigned</th></tr>
+    <tr><td><code>sallam-avd-hp-DAG</code></td><td>Desktop</td><td>Ahmed Sallam</td></tr>
+    <tr><td><code>sallam-avd-remoteapp</code></td><td>RemoteApp, registered automatically to <code>sallam-avd-ws</code></td><td>user1</td></tr>
+  </table></div>
+  <div class="note warn reveal"><b>Two gotchas.</b> Run command turned <code>\n</code> in a path into a new line, so paths are built with <code>Join-Path</code>. And the identifier <code>Notepad++</code> broke the portal ("Failed to retrieve application") because <code>+</code> means space in a URL; it was re-added as <code>NotepadPlusPlus</code> with display name <code>Notepad++</code>.</div>
+  <div class="gallery reveal">
+    <figure><img loading="lazy" src="../docs/images/02-remoteapp-review.png" alt=""><figcaption>RemoteApp group review</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/02-install-apps-output.png" alt=""><figcaption>Install output: signature Valid, both installed</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/02-notepadpp-name-error.png" alt=""><figcaption>"+" in the identifier</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/02-add-notepadpp-filepath.png" alt=""><figcaption>Re-added from File path</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/02-remoteapp-applications.png" alt=""><figcaption>Four published apps</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/01-windows-app-desktop-only.png" alt=""><figcaption>Desktop user: desktop only</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/02-windows-app-remoteapps.png" alt=""><figcaption>RemoteApp user: apps only</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/02-notepadpp-remoteapp-session.png" alt=""><figcaption>Notepad++ as a RemoteApp</figcaption></figure>
+  </div>
+</section>
+
+<!-- PART 3 -->
+<section id="p3">
+  <div class="sec-head reveal"><div class="num">3</div><div><h2>FSLogix profiles</h2><p class="sub">The whole profile lives in a per-user VHDX on Azure Files and follows the user to any host.</p></div></div>
+  <div class="grid2 reveal">
+    <div class="card"><h4>Why Entra Kerberos?</h4><p>Windows mounts shares over SMB, which only speaks Kerberos or NTLM, not OAuth. With Entra Kerberos, Entra ID issues the Kerberos ticket, so the share opens as the signed-in user, with no domain controller.</p></div>
+    <div class="card"><h4>Two permission layers</h4><p><b>Share-level</b> (RBAC): who reaches the share. <b>NTFS</b>: which folder each user can open. Both are needed for isolation.</p></div>
+  </div>
+  <h3 class="reveal">Storage and identity-based access</h3>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Field</th><th>Value</th><th>Why</th></tr>
+    <tr><td>Storage account</td><td><code>sallamavdprofile</code>, Azure Files, Premium SSD, LRS</td><td>Low latency at sign-in and sign-out</td></tr>
+    <tr><td>File share</td><td><code>profiles</code>, 100 GiB provisioned</td><td>Premium bills the provisioned size, so keep it small</td></tr>
+    <tr><td>Step 1: identity source</td><td>Microsoft Entra Kerberos, domain name and GUID empty</td><td>Cloud-only users</td></tr>
+    <tr><td>Step 2: share-level permission</td><td>All authenticated users → Storage File Data SMB Share Contributor</td><td>A storage setting, not a role assignment</td></tr>
+    <tr><td>Admin consent</td><td>App "[Storage Account] sallamavdprofile.file.core.windows.net": openid, profile, User.Read</td><td>Needs Cloud Application Administrator or Global Administrator</td></tr>
+  </table></div>
+  <div class="note warn reveal">The share was first created with 150 GiB and <b>Azure Backup on</b>. It was resized to 100 GiB, backup was stopped with <b>Delete backup data</b>, and the storage account was unregistered from the vault so its lock would not block cleanup.</div>
+  <h3 class="reveal">FSLogix settings on both hosts</h3>
+<pre class="reveal"><code>HKLM\SOFTWARE\FSLogix\Profiles
+  Enabled                              = 1
+  VHDLocations                         = \\sallamavdprofile.file.core.windows.net\profiles
+  VolumeType = VHDX   SizeInMBs = 30000   IsDynamic = 1
+  DeleteLocalProfileWhenVHDShouldApply = 1
+  FlipFlopProfileDirectoryName         = 1
+HKLM\SYSTEM\...\Lsa\Kerberos\Parameters\CloudKerberosTicketRetrievalEnabled = 1
+HKLM\SOFTWARE\Policies\Microsoft\AzureADAccount\LoadCredKeyFromProfile      = 1</code></pre>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Setting</th><th>Why</th></tr>
+    <tr><td><code>Enabled = 1</code></td><td>Turn on profile containers</td></tr>
+    <tr><td><code>VHDLocations</code></td><td>The share that holds each user's VHDX</td></tr>
+    <tr><td><code>VolumeType</code>, <code>SizeInMBs</code>, <code>IsDynamic</code></td><td>Up to 30 GB per user, grows only as used</td></tr>
+    <tr><td><code>DeleteLocalProfileWhenVHDShouldApply</code></td><td>Remove an old local profile so the container is used</td></tr>
+    <tr><td><code>FlipFlopProfileDirectoryName</code></td><td>Folder named <code>username_SID</code>, easy to read</td></tr>
+    <tr><td><code>CloudKerberosTicketRetrievalEnabled</code></td><td>The VM asks Entra ID for Kerberos tickets</td></tr>
+    <tr><td><code>LoadCredKeyFromProfile</code></td><td>Required for Entra Kerberos with FSLogix</td></tr>
+  </table></div>
+  <details class="code reveal"><summary>FSLogix script (Run command, run on both hosts, then restart)</summary>
+<pre><code># FSLogix profile container settings
+$fsl = "HKLM:\SOFTWARE\FSLogix\Profiles"
+New-Item -Path $fsl -Force | Out-Null
+New-ItemProperty -Path $fsl -Name Enabled -Value 1 -PropertyType DWord -Force
+New-ItemProperty -Path $fsl -Name VHDLocations -Value "\\sallamavdprofile.file.core.windows.net\profiles" -PropertyType MultiString -Force
+New-ItemProperty -Path $fsl -Name VolumeType -Value "VHDX" -PropertyType String -Force
+New-ItemProperty -Path $fsl -Name SizeInMBs -Value 30000 -PropertyType DWord -Force
+New-ItemProperty -Path $fsl -Name IsDynamic -Value 1 -PropertyType DWord -Force
+New-ItemProperty -Path $fsl -Name DeleteLocalProfileWhenVHDShouldApply -Value 1 -PropertyType DWord -Force
+New-ItemProperty -Path $fsl -Name FlipFlopProfileDirectoryName -Value 1 -PropertyType DWord -Force
+
+# Let the VM get Kerberos tickets from Microsoft Entra ID
+$krb = "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa\Kerberos\Parameters"
+New-Item -Path $krb -Force | Out-Null
+New-ItemProperty -Path $krb -Name CloudKerberosTicketRetrievalEnabled -Value 1 -PropertyType DWord -Force
+
+# Load the Entra credential key from the user profile (needed with FSLogix + Entra Kerberos)
+$aad = "HKLM:\SOFTWARE\Policies\Microsoft\AzureADAccount"
+New-Item -Path $aad -Force | Out-Null
+New-ItemProperty -Path $aad -Name LoadCredKeyFromProfile -Value 1 -PropertyType DWord -Force</code></pre>
+  </details>
+  <h3 class="reveal">Troubleshooting journey</h3>
+  <div class="timeline reveal">
+    <div class="step bad"><b>Share stayed empty after sign-in</b><span>Users got a local profile instead.</span></div>
+    <div class="step"><b><code>klist get cifs/sallamavdprofile...</code> worked, <code>dir</code> on the share worked</b><span>So Kerberos and share permissions were fine inside the session.</span></div>
+    <div class="step bad"><b>FSLogix log: error 1265, "cannot contact a domain controller"</b><span>That sign-in happened before the admin granted consent to the storage app, so FSLogix fell back silently.</span></div>
+    <div class="step ok"><b>Admin consent granted, user signed out from the portal, new session</b><span>Folder <code>AhmedSallam_SID</code> with <code>Profile_AhmedSallam.VHDX</code> created.</span></div>
+  </div>
+  <p class="kql-label reveal">Checks run inside the session (cmd)</p>
+<pre class="reveal"><code>klist get cifs/sallamavdprofile.file.core.windows.net
+dir \\sallamavdprofile.file.core.windows.net\profiles</code></pre>
+  <p class="kql-label reveal">FSLogix log on the host (C:\ProgramData\FSLogix\Logs\Profile)</p>
+<pre class="reveal"><code>ErrorCode set to 1265 - Message: The system cannot contact a domain controller to service the authentication request.
+No FSLogix user session info found for user S-1-12-1-... This is not a profile we should handle</code></pre>
+  <div class="note reveal">Reconnecting does not help: FSLogix only acts when a <b>new</b> session starts. The user was signed out from the portal (Session hosts → Users → Sign out) before signing in again.</div>
+  <div class="gallery reveal">
+    <figure><img loading="lazy" src="../docs/images/03-storage-account-review.png" alt=""><figcaption>Storage account review</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-entra-kerberos-enabled.png" alt=""><figcaption>Entra Kerberos enabled</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-admin-consent-missing.png" alt=""><figcaption>Admin consent missing</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-share-empty.png" alt=""><figcaption>Share empty before consent</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-dir-share.png" alt=""><figcaption>User can open the share</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-share-level-permissions.png" alt=""><figcaption>Default share-level permission</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-admin-consent-granted.png" alt=""><figcaption>Admin consent granted</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-klist-ticket.png" alt=""><figcaption>Kerberos ticket from Entra ID</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-profile-vhdx.png" alt=""><figcaption>Profile VHDX on the share</figcaption></figure>
+  </div>
+
+  <h3 class="reveal">Persistence across hosts</h3>
+  <p class="reveal">On <code>sallamavd-1</code>: a test file on the desktop and a new wallpaper. Then sign out, put <code>sallamavd-1</code> in drain mode, and sign in again. The new session lands on <code>sallamavd-0</code> with the same file and wallpaper.</p>
+  <div class="tabs reveal" data-tabs="persist">
+    <button class="on" data-panel="pb">Before · sallamavd-1</button>
+    <button data-panel="pa">After · sallamavd-0</button>
+  </div>
+  <div class="reveal">
+    <div class="panel on" id="pb"><figure class="wide"><img loading="lazy" src="../docs/images/03-persistence-before.png" alt=""><figcaption>Test file and wallpaper on sallamavd-1</figcaption></figure></div>
+    <div class="panel" id="pa"><figure class="wide"><img loading="lazy" src="../docs/images/03-persistence-after.png" alt=""><figcaption>Same file and wallpaper on sallamavd-0</figcaption></figure></div>
+  </div>
+
+  <h3 class="reveal">Profile isolation</h3>
+  <div class="note bad reveal"><b>First test failed.</b> Ahmed could list user1's VHDX: the share root's default NTFS permissions give Authenticated Users Modify and BUILTIN\Users Read on every subfolder, and each profile folder copied them.</div>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Root entry</th><th>Before</th><th>After</th></tr>
+    <tr><td>Authenticated Users</td><td>Modify, this folder + subfolders + files</td><td><span class="tag ok">Modify, this folder only</span></td></tr>
+    <tr><td>BUILTIN\Users</td><td>Read, subfolders + files</td><td><span class="tag bad">Removed</span></td></tr>
+    <tr><td>CREATOR OWNER</td><td>Full control, subfolders + files</td><td><span class="tag">Unchanged</span></td></tr>
+  </table></div>
+  <p class="reveal">Fixed in the portal with <b>Manage access</b> (Entra sign-in, no storage key). Old profile folders were deleted so FSLogix recreated them with the new permissions.</p>
+  <p class="kql-label reveal">Test from Ahmed's session (cmd)</p>
+<pre class="reveal"><code>dir    \\sallamavdprofile.file.core.windows.net\profiles\user1_S-1-12-1-462792197-1297037566-598782871-2713570331
+icacls \\sallamavdprofile.file.core.windows.net\profiles\user1_S-1-12-1-462792197-1297037566-598782871-2713570331
+dir    \\sallamavdprofile.file.core.windows.net\profiles\AhmedSallam*</code></pre>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Command</th><th>Ahmed's own folder</th><th>user1's folder</th></tr>
+    <tr><td><code>dir</code></td><td><span class="tag ok">Lists the folder</span></td><td><span class="tag bad">File Not Found</span> (cannot list)</td></tr>
+    <tr><td><code>icacls</code></td><td></td><td><span class="tag bad">Access is denied</span></td></tr>
+  </table></div>
+  <div class="gallery reveal">
+    <figure><img loading="lazy" src="../docs/images/03-isolation-fail.png" alt=""><figcaption>Before: user1's VHDX visible</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-root-acl-default.png" alt=""><figcaption>Default root ACL</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-root-acl-fixed.png" alt=""><figcaption>Fixed root ACL</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-user-folder-acl-old.png" alt=""><figcaption>Old folder kept the old ACL</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-user-folder-acl-new.png" alt=""><figcaption>New folder: owner, SYSTEM, Administrators only</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-isolation-dir.png" alt=""><figcaption>After: dir cannot list user1's folder</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-isolation-icacls.png" alt=""><figcaption>After: Access is denied</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/03-own-folder.png" alt=""><figcaption>Own folder still works</figcaption></figure>
+  </div>
+</section>
+
+<!-- PART 4 -->
+<section id="p4">
+  <div class="sec-head reveal"><div class="num">4</div><div><h2>Scaling and session management</h2><p class="sub">Pack users onto few hosts, and let Azure turn the rest off.</p></div></div>
+  <div class="grid2 reveal">
+    <div class="card"><h4>Breadth-first</h4><p>New session goes to the host with the fewest sessions. Even load, best performance. Used in ramp-up.</p></div>
+    <div class="card"><h4>Depth-first</h4><p>Fill one host up to the limit before the next. Empty hosts can be shut down. Used in the host pool and off-peak.</p></div>
+  </div>
+
+  <h3 class="reveal">Scaling simulator</h3>
+  <p class="reveal">A small interactive model of our host pool. It is not connected to Azure: it applies the same rules as the scaling plan (Depth-first, max 2 sessions per host, start another host above 90% load, stop empty hosts) so you can see what the plan decides for any number of users. Move the slider to sign users in or out, and tick drain mode to take <code>sallamavd-1</code> out of service. Green hosts are running, faded hosts are deallocated, each 👤 is one session, and the box underneath shows the plan's decision. Every case it shows happened in the lab.</p>
+  <div class="card sim reveal">
+    <div class="sim-ctl">
+      <label for="users"><b>Signed-in users: <span id="uval">2</span></b></label>
+      <input id="users" type="range" min="0" max="4" value="2">
+      <label><input id="drain" type="checkbox"> Drain mode on sallamavd-1</label>
+      <span class="sub" style="font-size:13px">Depth-first · max 2 sessions · ramp-down threshold 90% · min hosts 0%</span>
+    </div>
+    <div>
+      <div class="hosts">
+        <div class="host" id="h0"><h5>sallamavd-0</h5><div class="st"></div><div class="seats"><div class="seat"></div><div class="seat"></div></div><div class="meter"><i></i></div></div>
+        <div class="host" id="h1"><h5>sallamavd-1</h5><div class="st"></div><div class="seats"><div class="seat"></div><div class="seat"></div></div><div class="meter"><i></i></div></div>
+      </div>
+      <div class="decision note" id="decision"></div>
+    </div>
+  </div>
+
+  <h3 class="reveal">Host pool and drain mode</h3>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Setting</th><th>Value</th><th>Effect</th></tr>
+    <tr><td>Load balancing</td><td>Depth-first (created as Breadth-first)</td><td>Fill one host before the next</td></tr>
+    <tr><td>Max session limit</td><td>2</td><td>A host is full at 2 sessions</td></tr>
+    <tr><td>Start VM on Connect</td><td>Yes</td><td>A stopped host starts when a user connects</td></tr>
+  </table></div>
+  <div class="grid3 reveal">
+    <div class="card"><h4>Existing sessions stay</h4><p>With drain mode on, users already on the host keep working.</p></div>
+    <div class="card"><h4>Disconnected is not signed out</h4><p>Closing a RemoteApp window only disconnects. The user reconnects to the same session, even on a drained host.</p></div>
+    <div class="card"><h4>New sessions go elsewhere</h4><p>After a real sign-out, the next session lands on a host that is not drained.</p></div>
+  </div>
+  <div class="note warn reveal"><b>Drain mode and autoscale.</b> During ramp-down the scaling plan drains a host it wants to stop and turns drain off on a host it needs. Turning autoscale off in the middle left both hosts drained (see the connection issue in part 5). For maintenance, exclude the host with the scaling plan's exclusion tag first.</div>
+
+  <h3 class="reveal">Scaling plan settings</h3>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Field</th><th>Value</th><th>Why</th></tr>
+    <tr><td>Name / location</td><td><code>sallam-avd-scaling</code> / Central US</td><td>Same region as the host pool</td></tr>
+    <tr><td>Time zone</td><td>(UTC+02:00) Cairo</td><td>Schedules follow local working hours</td></tr>
+    <tr><td>Scaling method</td><td>Power management autoscaling</td><td>Turns existing VMs on and off. Dynamic autoscaling needs a session host configuration</td></tr>
+    <tr><td>Schedule</td><td><code>schedule-all-days</code>: Mon to Thu, Sat, Sun</td><td>Friday has no schedule, so autoscale does nothing that day</td></tr>
+    <tr><td>Ramp-down options</td><td>Force sign out: No · stop VMs with no active or disconnected sessions</td><td>Nobody loses unsaved work</td></tr>
+    <tr><td>Diagnostics</td><td>allLogs → <code>sallam-avd-law</code></td><td>Keeps the plan's decisions</td></tr>
+  </table></div>
+
+  <h3 class="reveal">Schedule (Cairo time)</h3>
+  <p class="reveal">A scaling plan splits the working day into four phases. Each phase has its own rules, matched to what users are doing at that time of day.</p>
+  <div class="grid2 reveal">
+    <div class="card"><h4>Minimum percentage of hosts</h4><p>The share of all hosts in the pool that stays running during the phase, even with nobody signed in. With 2 hosts, 50% keeps 1 host on and 0% lets both stop.</p></div>
+    <div class="card"><h4>Capacity threshold</h4><p>How full the running hosts may get before the plan starts another one. Load = sessions ÷ (running hosts × max sessions). With 1 host and 2 users that is 2 ÷ 2 = 100%.</p></div>
+  </div>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Phase</th><th>Start</th><th>Load balancing</th><th>Min hosts</th><th>Threshold</th><th>Why these values</th></tr>
+    <tr><td><b>Ramp-up</b><br><span class="sub" style="font-size:13px">people start arriving</span></td><td>08:00</td><td>Breadth-first</td><td>50%</td><td>60%</td><td>One host is already running when the first people arrive, so nobody waits for a VM to boot. Breadth-first spreads early arrivals for the best performance, and the low 60% threshold starts the second host early, before users pile up.</td></tr>
+    <tr><td><b>Peak</b><br><span class="sub" style="font-size:13px">the working day</span></td><td>09:00</td><td>Depth-first</td><td>keeps ramp-up value</td><td>60%</td><td>Depth-first packs sessions onto as few hosts as possible. The threshold stays at the ramp-up value (the portal locks it), so a new host starts while there is still room.</td></tr>
+    <tr><td><b>Ramp-down</b><br><span class="sub" style="font-size:13px">people go home</span></td><td>17:00</td><td>Depth-first</td><td>0%</td><td>90%</td><td>Depth-first lets hosts empty out so they can be stopped. 0% means every host may stop, and the high 90% threshold avoids starting a host for a few late users. No forced sign-out, and a host stops only with no active or disconnected sessions, so no unsaved work is lost.</td></tr>
+    <tr><td><b>Off-peak</b><br><span class="sub" style="font-size:13px">night</span></td><td>22:00</td><td>Depth-first</td><td>keeps ramp-down value</td><td>90%</td><td>Night: as few hosts as possible, usually none. If someone works late, Start VM on Connect starts one host and the 90% threshold stops more from starting.</td></tr>
+  </table></div>
+  <div class="note reveal">The schedule runs Mon to Thu, Sat and Sun. Friday has no schedule, so autoscale does nothing on Fridays and the hosts stay as they are.</div>
+  <div class="note reveal">Ramp-down never forces sign-out: VMs stop only with <b>no active or disconnected sessions</b>. Creating the plan first failed with <code>BadRequest: unable to access host pool</code> until the Azure Virtual Desktop service principal got <b>Power On Off Contributor</b>.</div>
+
+  <div class="table-wrap reveal"><table>
+    <tr><th>Users signed in</th><th>Load on running hosts</th><th>Scaling plan decision</th></tr>
+    <tr><td>1</td><td>1 of 2 = 50%</td><td>Below 90%: deallocate the empty host</td></tr>
+    <tr><td>2</td><td>2 of 2 = 100%</td><td>Above 90%: start another host</td></tr>
+  </table></div>
+  <h3 class="reveal">Seen in the lab</h3>
+  <div class="timeline reveal">
+    <div class="step"><b>Drain mode on sallamavd-1</b><span>Existing sessions stayed. A disconnected user reconnected to the same host, by design.</span></div>
+    <div class="step ok"><b>Signed-out user signs in again</b><span>New session placed on sallamavd-0.</span></div>
+    <div class="step ok"><b>Load 1 of 2 = 50% → Deallocate sallamavd-0</b><span>Activity log: Deallocate Virtual Machine, by Azure Virtual Desktop.</span></div>
+    <div class="step ok"><b>Load 2 of 2 = 100% → Start sallamavd-0</b><span>Four minutes later, again by Azure Virtual Desktop.</span></div>
+    <div class="step ok"><b>Both hosts deallocated → user connects</b><span>"Virtual machine starting": Start VM on Connect brought sallamavd-1 up.</span></div>
+  </div>
+  <div class="gallery reveal">
+    <figure><img loading="lazy" src="../docs/images/04-hostpool-properties.png" alt=""><figcaption>Depth-first, max 2</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-start-vm-on-connect.png" alt=""><figcaption>Start VM on Connect: Yes</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-drain-on-existing-sessions.png" alt=""><figcaption>Drain mode on, sessions kept</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-drain-disconnected.png" alt=""><figcaption>Disconnected, not signed out</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-drain-redirect-host0.png" alt=""><figcaption>New session on sallamavd-0</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-schedule-ramp-down.png" alt=""><figcaption>Ramp-down settings</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-scaling-review.png" alt=""><figcaption>Scaling plan review</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-scaling-assigned.png" alt=""><figcaption>Scaling plan assigned</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-scaling-diagnostics.png" alt=""><figcaption>Scaling plan diagnostics</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-autoscale-shutdown.png" alt=""><figcaption>sallamavd-0 shutting down</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-hostpool-activity-autoscale.png" alt=""><figcaption>Autoscale updating session hosts</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-vm-activity-dealloc-start.png" alt=""><figcaption>Autoscale: Deallocate then Start</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-both-deallocated.png" alt=""><figcaption>Both hosts deallocated</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-vm-starting.webp" alt=""><figcaption>Start VM on Connect</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-start-vm-host1-running.png" alt=""><figcaption>sallamavd-1 running, sallamavd-0 still off</figcaption></figure>
+    <figure><img loading="lazy" src="../docs/images/04-vm-activity-start-on-connect.png" alt=""><figcaption>Start by Azure Virtual Desktop</figcaption></figure>
+  </div>
+</section>
+
+<!-- PART 5 -->
+<section id="p5">
+  <div class="sec-head reveal"><div class="num">5</div><div><h2>Security and monitoring</h2><p class="sub">Least-privilege roles, no inbound exposure, and logs that explain failures.</p></div></div>
+  <p class="reveal">This part is split into five tabs. Click a tab to open it: the <b>KQL queries</b> are in the <b>Monitoring</b> tab.</p>
+  <div class="tabs reveal" data-tabs="sec">
+    <button class="on" data-panel="t-rbac">RBAC</button>
+    <button data-panel="t-net">Network</button>
+    <button data-panel="t-mon">Monitoring (KQL)</button>
+    <button data-panel="t-issue">Connection issue</button>
+    <button data-panel="t-pp">Pooled vs Personal</button>
+  </div>
+  <div class="reveal">
+    <div class="panel on" id="t-rbac">
+      <div class="table-wrap"><table>
+        <tr><th>Role</th><th>To</th><th>Scope</th></tr>
+        <tr><td>Desktop Virtualization User</td><td>Users</td><td>Each app group</td></tr>
+        <tr><td>Virtual Machine User Login</td><td>AVD users</td><td>sallam-AVD-RG</td></tr>
+        <tr><td>Desktop Virtualization Power On Off Contributor</td><td>Azure Virtual Desktop app</td><td>sallam-AVD-RG</td></tr>
+        <tr><td>Storage File Data SMB Share Contributor</td><td>All authenticated users (default)</td><td>sallamavdprofile</td></tr>
+      </table></div>
+      <div class="table-wrap"><table>
+        <tr><th></th><th>Azure RBAC</th><th>Microsoft Entra roles</th></tr>
+        <tr><td>Controls</td><td>Resources: VMs, storage, host pools</td><td>Identities: users, apps, consent</td></tr>
+        <tr><td>Examples</td><td>Owner, Contributor</td><td>User Administrator, Cloud Application Administrator</td></tr>
+      </table></div>
+      <div class="note">The two systems are separate: Owner on the subscription still could not grant consent for the storage app. With only Contributor at first, assigning users failed with <code>AuthorizationFailed</code> (<code>Microsoft.Authorization/roleAssignments/write</code>).</div>
+      <div class="gallery">
+        <figure><img loading="lazy" src="../docs/images/05-assignment-failed.png" alt=""><figcaption>AuthorizationFailed as Contributor</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-power-on-off-role.png" alt=""><figcaption>Power On Off Contributor for Azure Virtual Desktop</figcaption></figure>
+      </div>
+    </div>
+    <div class="panel" id="t-net">
+      <div class="grid2">
+        <div class="card"><h4>No public IP</h4><p>Hosts only have 10.0.1.x addresses. With reverse connect, RDP 3389 is never reachable from the internet.</p></div>
+        <div class="card"><h4>NSG on the subnet</h4><p>Default rules: DenyAllInBound from the internet, AllowInternetOutBound so hosts reach AVD, Entra and Azure Files. Hosts stayed Available.</p></div>
+      </div>
+      <div class="table-wrap"><table>
+        <tr><th>Direction</th><th>Rule</th><th>Effect</th></tr>
+        <tr><td>Inbound</td><td>AllowVnetInBound, AllowAzureLoadBalancerInBound</td><td>Traffic inside the VNet only</td></tr>
+        <tr><td>Inbound</td><td><b>DenyAllInBound</b></td><td>Blocks RDP and everything else from the internet</td></tr>
+        <tr><td>Outbound</td><td>AllowInternetOutBound</td><td>Hosts reach the AVD service, Entra ID and Azure Files on 443 and 445</td></tr>
+      </table></div>
+      <div class="note"><b>Next steps for production:</b> keep the subnet private (no default outbound) and add a NAT gateway, use a private endpoint for the storage account, require MFA with Conditional Access for Windows App (excluding the storage app), and turn on Microsoft Defender for Servers.</div>
+      <div class="gallery">
+        <figure><img loading="lazy" src="../docs/images/05-vm-no-public-ip.png" alt=""><figcaption>No public IP</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-nsg-inbound.png" alt=""><figcaption>Inbound rules</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-nsg-outbound.png" alt=""><figcaption>Outbound rules</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-nsg-subnet.png" alt=""><figcaption>NSG on snet-sessionhosts</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-hosts-after-nsg.png" alt=""><figcaption>Hosts still Available with the NSG</figcaption></figure>
+      </div>
+    </div>
+    <div class="panel" id="t-mon">
+      <p>Log Analytics workspace <code>sallam-avd-law</code> (Pay-as-you-go). The host pool sends <b>allLogs</b> to it through a diagnostic setting, and so does the scaling plan.</p>
+      <p class="kql-label">1. Sessions: who connected, to which host, from which client</p>
+<pre><code>WVDConnections
+| where TimeGenerated &gt; ago(24h)
+| where State == "Connected"
+| project TimeGenerated, UserName, SessionHostName, ClientOS, ClientType
+| order by TimeGenerated desc</code></pre>
+      <p class="kql-label">2. Failures</p>
+<pre><code>WVDErrors
+| where TimeGenerated &gt; ago(4d)
+| summarize Count = count(), LastSeen = max(TimeGenerated) by CodeSymbolic, Source, UserName
+| order by LastSeen desc</code></pre>
+      <p class="kql-label">3. Host health</p>
+<pre><code>WVDAgentHealthStatus
+| where TimeGenerated &gt; ago(24h)
+| summarize arg_max(TimeGenerated, Status, LastHeartBeat) by SessionHostName</code></pre>
+      <div class="table-wrap"><table>
+        <tr><th>Error seen in the lab</th><th>Source</th><th>Meaning</th></tr>
+        <tr><td>ConnectionFailedNoHealthyRdshAvailable</td><td>RDBroker</td><td>No host could take the session</td></tr>
+        <tr><td>ConnectionFailedClientDisconnect</td><td>RDGateway</td><td>The user closed the client before the connection finished</td></tr>
+        <tr><td>ConnectionBroken, MissedHeartbeatThresholdExceeded</td><td>Client</td><td>The connection dropped (network or browser)</td></tr>
+        <tr><td>WebCodecsGraphicsDecodingFailure</td><td>Client</td><td>Unsupported browser (Brave) for the web client</td></tr>
+        <tr><td>ConnectionInitiationSequenceTimeout</td><td>RDStack</td><td>The connection took too long to start</td></tr>
+      </table></div>
+      <div class="gallery">
+        <figure><img loading="lazy" src="../docs/images/05-log-analytics-review.png" alt=""><figcaption>Log Analytics workspace</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-hostpool-diagnostic-setting.png" alt=""><figcaption>Host pool diagnostic setting</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-kql-connections.png" alt=""><figcaption>WVDConnections: who, which host, which client</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-kql-errors.png" alt=""><figcaption>WVDErrors: real failures from the lab</figcaption></figure>
+        <figure><img loading="lazy" src="../docs/images/05-kql-health.png" alt=""><figcaption>WVDAgentHealthStatus: both Available</figcaption></figure>
+      </div>
+    </div>
+    <div class="panel" id="t-issue">
+      <div class="timeline">
+        <div class="step bad"><b>Symptom</b><span>"We couldn't connect because there are currently no available resources."</span></div>
+        <div class="step"><b>Logs</b><span>WVDErrors: ConnectionFailedNoHealthyRdshAvailable from RDBroker at the same time.</span></div>
+        <div class="step"><b>Portal</b><span>Both hosts in drain mode: one set by hand, one by the scaling plan during ramp-down, left there when autoscale was disabled.</span></div>
+        <div class="step ok"><b>Fix</b><span>Drain mode off on sallamavd-0, reconnect: session placed.</span></div>
+        <div class="step ok"><b>Prevention</b><span>Check drain mode after changing autoscale, use the exclusion tag for maintenance, alert on this error code.</span></div>
+      </div>
+      <figure class="wide"><img loading="lazy" src="../docs/images/04-no-available-resources.png" alt=""><figcaption>The error the user saw</figcaption></figure>
+      <h3>Other issues met during the project</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+        <tr><td>Session host missing, DSC extension failed</td><td>Private subnet, no outbound access to download the agent</td><td>Allow outbound (part 1)</td></tr>
+        <tr><td>"Sign in failed. Please check your username and password"</td><td>User lacked Virtual Machine User Login</td><td>Assign the role on the resource group</td></tr>
+        <tr><td>Profile not created, FSLogix error 1265</td><td>No admin consent for the storage app</td><td>Admin consent, then a new session (part 3)</td></tr>
+        <tr><td>Scaling plan creation failed (BadRequest)</td><td>Azure Virtual Desktop lacked Power On Off Contributor</td><td>Assign the role (part 4)</td></tr>
+      </table></div>
+    </div>
+    <div class="panel" id="t-pp">
+      <div class="table-wrap"><table>
+        <tr><th></th><th>Pooled (used)</th><th>Personal</th></tr>
+        <tr><td>Users per VM</td><td>Many (multi-session)</td><td>One owner</td></tr>
+        <tr><td>Profile</td><td>Must roam (FSLogix)</td><td>Stays on the VM</td></tr>
+        <tr><td>Admin rights / own apps</td><td>No</td><td>Yes</td></tr>
+        <tr><td>VMs for 4 users</td><td>2</td><td>4</td></tr>
+        <tr><td>Scaling</td><td>Pack users, stop empty hosts</td><td>Each VM on or off for its owner</td></tr>
+        <tr><td>Compute for 4 users</td><td>~$166 a month 24/7, ~$45 with autoscaling</td><td>~$333 a month 24/7, ~$100 with Start VM on Connect, plus 4 disks</td></tr>
+        <tr><td>Best for</td><td>Workers with the same apps</td><td>Developers, power users</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- COST -->
+<section id="cost">
+  <div class="sec-head reveal"><div class="num">$</div><div><h2>Cost estimate</h2><p class="sub">2 hosts, 4 users, Central US, pay-as-you-go. Estimates: confirm in the Azure pricing calculator.</p></div></div>
+  <div class="grid2 reveal">
+    <div class="card">
+      <span class="tag">Without autoscaling</span>
+      <div class="big" data-count="205" data-prefix="~$">0</div><span class="sub">per month</span>
+      <p style="margin-top:10px">No scaling plan and no Start VM on Connect. Both VMs stay <b>running 24 hours a day, 7 days a week</b> (730 hours a month each), even at night and on days off when nobody is signed in.</p>
+    </div>
+    <div class="card">
+      <span class="tag ok">With autoscaling</span>
+      <div class="big" style="color:var(--ok)" data-count="83" data-prefix="~$">0</div><span class="sub">per month · compute −73%, total −59%</span>
+      <p style="margin-top:10px">The scaling plan and Start VM on Connect run hosts <b>only during working hours</b>, and the second host <b>only when the first is full</b>. The rest of the time the VMs are deallocated and compute costs nothing.</p>
+    </div>
+  </div>
+  <div class="card reveal" style="margin-top:16px">
+    <div class="bars" id="bars">
+      <div class="bar-row"><b>No autoscaling</b><div class="bar"><i class="c1" data-w="81.2"></i><i class="c2" data-w="9.4"></i><i class="c3" data-w="7.8"></i><i class="c4" data-w="1.5"></i></div><span>$205</span></div>
+      <div class="bar-row"><b>Autoscaling</b><div class="bar"><i class="c1" data-w="22"></i><i class="c2" data-w="9.4"></i><i class="c3" data-w="7.8"></i><i class="c4" data-w="1.5"></i></div><span>$83</span></div>
+    </div>
+    <div class="legend"><span style="--c:var(--accent)">Compute</span><span style="--c:var(--accent-2)">OS disks</span><span style="--c:#a855f7">Azure Files</span><span style="--c:#f59e0b">Log Analytics</span></div>
+  </div>
+  <div class="table-wrap reveal"><table>
+    <tr><th>Item</th><th>Without autoscaling (24/7)</th><th>With autoscaling</th></tr>
+    <tr><td>Compute (D2s_v6 ≈ $0.114/h, base rate with eligible AVD license)</td><td>2 × 730 h = $166.44</td><td>220 h + 176 h = $45.14</td></tr>
+    <tr><td>OS disks (Standard SSD 128 GiB, billed while deallocated)</td><td>$19.20</td><td>$19.20</td></tr>
+    <tr><td>Azure Files Premium 100 GiB</td><td>$16.00</td><td>$16.00</td></tr>
+    <tr><td>Log Analytics</td><td>~$3</td><td>~$3</td></tr>
+  </table></div>
+  <h3 class="reveal">Assumptions</h3>
+  <ul class="reveal">
+    <li>Standard_D2s_v6 at about $0.114 an hour. AVD with Windows 11 Enterprise multi-session is billed at the base (Linux) rate when users hold an eligible license (Microsoft 365 E3/E5, Business Premium, or Windows Enterprise E3/E5). User licenses are not included.</li>
+    <li>OS disk: Standard SSD 128 GiB, about $9.60 a month each, billed even while the VM is deallocated.</li>
+    <li>Azure Files Premium: 100 GiB provisioned at about $0.16 per GiB.</li>
+    <li>Log Analytics: under 1 GB a month, about $3. The AVD control plane is free.</li>
+    <li>With autoscaling: 22 working days; the first host runs about 10 hours a day (08:00 to 18:00), the second about 8 hours a day when all four users are signed in.</li>
+  </ul>
+  <p class="reveal">The disks and the file share cost the same in both cases, because Azure bills them even while the VMs are deallocated. The whole difference comes from compute hours.</p>
+</section>
+
+</main>
+
+<footer>CloudMart on Azure Virtual Desktop · Markdown version in <a href="../README.md">README.md</a> and <a href="../docs/">docs/</a></footer>
+
+<div id="lightbox" role="dialog" aria-modal="true"><button aria-label="Close">×</button><img alt=""><p></p></div>
+
+<script>
+(function(){
+  // theme
+  var root=document.documentElement, KEY="avd-theme";
+  try{var t=localStorage.getItem(KEY); if(t) root.setAttribute("data-theme",t);}catch(e){}
+  document.getElementById("theme").addEventListener("click",function(){
+    var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme")==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark"; root.setAttribute("data-theme",next);
+    try{localStorage.setItem(KEY,next);}catch(e){}
+  });
+
+  // progress + active nav
+  var bar=document.getElementById("progress"), links=[].slice.call(document.querySelectorAll(".nav-links a"));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  function onScroll(){
+    var h=document.documentElement; bar.style.transform="scaleX("+(h.scrollTop/(h.scrollHeight-h.clientHeight||1))+")";
+    var cur=0; secs.forEach(function(s,i){ if(s && s.getBoundingClientRect().top<120) cur=i; });
+    links.forEach(function(a,i){a.classList.toggle("active",i===cur);});
+  }
+  addEventListener("scroll",onScroll,{passive:true}); onScroll();
+
+  // count up
+  function countUp(el){
+    var end=+el.dataset.count, pre=el.dataset.prefix||"", suf=el.dataset.suffix||"", t0=null;
+    function step(ts){ if(!t0) t0=ts; var p=Math.min((ts-t0)/1200,1); var v=Math.round(end*(1-Math.pow(1-p,3)));
+      el.textContent=pre+v+suf; if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+
+  // reveal
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting) return; var el=e.target; el.classList.add("in");
+    el.querySelectorAll("[data-count]").forEach(countUp);
+    if(el.querySelector("#bars")) el.querySelectorAll(".bar i").forEach(function(i){i.style.width=i.dataset.w+"%";});
+    io.unobserve(el);
+  });},{threshold:.12});
+  document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+  if(!("IntersectionObserver" in window)) document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});
+
+  // tabs
+  document.querySelectorAll("[data-tabs]").forEach(function(group){
+    var btns=[].slice.call(group.querySelectorAll("button"));
+    btns.forEach(function(b){ b.addEventListener("click",function(){
+      btns.forEach(function(x){x.classList.remove("on"); var p=document.getElementById(x.dataset.panel); if(p) p.classList.remove("on");});
+      b.classList.add("on"); document.getElementById(b.dataset.panel).classList.add("on");
+    });});
+  });
+
+  // lightbox
+  var lb=document.getElementById("lightbox"), lbi=lb.querySelector("img"), lbp=lb.querySelector("p");
+  document.addEventListener("click",function(e){
+    var f=e.target.closest("figure"); if(!f) return;
+    var img=f.querySelector("img"); lbi.src=f.dataset.full||img.src; lbp.textContent=(f.querySelector("figcaption")||{}).textContent||""; lb.classList.add("open");
+  });
+  lb.addEventListener("click",function(e){ if(e.target!==lbi) lb.classList.remove("open"); });
+  addEventListener("keydown",function(e){ if(e.key==="Escape") lb.classList.remove("open"); });
+
+  // scaling simulator (depth-first, max 2, threshold 90%, min 0%)
+  var range=document.getElementById("users"), drain=document.getElementById("drain"), uval=document.getElementById("uval");
+  var H=[document.getElementById("h0"),document.getElementById("h1")], dec=document.getElementById("decision");
+  function render(){
+    var n=+range.value, d1=drain.checked; uval.textContent=n;
+    var load=[0,0];
+    // depth-first: fill the preferred host first (sallamavd-1 unless drained)
+    var order = d1 ? [0] : [1,0];
+    var left=n; order.forEach(function(i){ var take=Math.min(2,left); load[i]=take; left-=take; });
+    var on=[load[0]>0, load[1]>0];
+    var NAMES=["sallamavd-0","sallamavd-1"];
+    // capacity check: above 90% the plan starts an idle host that still accepts sessions
+    var running=on.filter(Boolean).length, cap=running*2, pct= cap? Math.round(n/cap*100):0;
+    var started=-1;
+    if(n>0 && left===0 && pct>90){ order.forEach(function(i){ if(started<0 && !on[i]){ on[i]=true; started=i; } }); }
+    H.forEach(function(h,i){
+      h.className="host "+(on[i]?"on":"off");
+      h.querySelector(".st").textContent = on[i] ? ("Running · "+load[i]+"/2 sessions"+(i===1&&d1?" · drain":"")) : (i===1&&d1?"Drain mode · no new sessions":"Deallocated · disk only");
+      h.querySelectorAll(".seat").forEach(function(s,k){ var u=k<load[i]; s.classList.toggle("u",u); s.textContent=u?"👤":""; });
+      h.querySelector(".meter i").style.width=(load[i]/2*100)+"%";
+    });
+    var msg;
+    if(n===0) msg="No sessions: every host is deallocated (0% minimum). Start VM on Connect starts one when someone connects.";
+    else if(left>0) msg="All running hosts are full or drained: the user gets “no available resources” (ConnectionFailedNoHealthyRdshAvailable).";
+    else if(started>=0) msg="Load "+n+"/"+cap+" = "+pct+"%, above 90%: the scaling plan started "+NAMES[started]+" so the next user has a free seat.";
+    else if(pct>90) msg="Load "+n+"/"+cap+" = "+pct+"%: every host that accepts new sessions is full. The next user gets “no available resources”.";
+    else if(running===1) msg="Load "+n+"/"+cap+" = "+pct+"% on one host, below 90%: the other host stays deallocated.";
+    else msg="Load "+n+"/"+cap+" = "+pct+"% across two hosts, below 90%: no change.";
+    var full = left>0 || (pct>90 && started<0 && n>0);
+    dec.textContent=msg; dec.className="decision note"+(full?" bad":" ok");
+  }
+  range.addEventListener("input",render); drain.addEventListener("change",render); render();
+})();
+</script>
+</body>
+</html>
